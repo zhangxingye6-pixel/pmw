@@ -1,0 +1,264 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>家居摆件产品工作台</title>
+  <style>
+    :root {
+      --ink: #17212b;
+      --muted: #66717d;
+      --line: #dce3e8;
+      --paper: #f7f8f6;
+      --panel: #ffffff;
+      --teal: #0d6b68;
+      --teal-soft: #e4f1ef;
+      --orange: #c56b2f;
+      --orange-soft: #fff0e5;
+      --yellow: #9b7419;
+      --yellow-soft: #fff8dc;
+      --shadow: 0 10px 28px rgba(23, 33, 43, 0.07);
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      background: var(--paper);
+      color: var(--ink);
+      font: 15px/1.55 "Segoe UI", "Microsoft YaHei", sans-serif;
+    }
+    a { color: var(--teal); text-decoration: none; }
+    a:hover { text-decoration: underline; }
+    .shell { display: grid; grid-template-columns: 250px minmax(0, 1fr); min-height: 100vh; }
+    aside {
+      position: sticky; top: 0; height: 100vh; overflow-y: auto;
+      padding: 24px 18px; background: #102d35; color: #ecf7f5;
+    }
+    .brand { padding: 4px 10px 24px; border-bottom: 1px solid rgba(255,255,255,.15); }
+    .brand h1 { margin: 0; font-size: 20px; letter-spacing: .02em; }
+    .brand p { margin: 8px 0 0; color: #b8cfce; font-size: 12px; }
+    nav { padding-top: 18px; }
+    nav button {
+      display: block; width: 100%; margin: 4px 0; padding: 10px 12px;
+      border: 0; border-radius: 6px; background: transparent; color: #d8e8e7;
+      text-align: left; cursor: pointer; font: inherit;
+    }
+    nav button:hover, nav button.active { background: #1c4f56; color: #fff; }
+    .side-note { margin: 24px 10px 0; padding-top: 16px; border-top: 1px solid rgba(255,255,255,.15); color: #b8cfce; font-size: 12px; }
+    main { min-width: 0; padding: 30px clamp(20px, 4vw, 54px) 60px; }
+    .topbar { display: flex; justify-content: space-between; align-items: flex-start; gap: 18px; margin-bottom: 24px; }
+    .eyebrow { margin: 0 0 4px; color: var(--teal); font-weight: 700; font-size: 12px; letter-spacing: .08em; text-transform: uppercase; }
+    h2 { margin: 0; font-size: clamp(25px, 3vw, 36px); line-height: 1.2; }
+    .lede { max-width: 760px; margin: 10px 0 0; color: var(--muted); }
+    .actions { display: flex; flex-wrap: wrap; gap: 8px; justify-content: flex-end; }
+    .button { display: inline-flex; align-items: center; justify-content: center; min-height: 38px; padding: 8px 13px; border: 1px solid var(--line); border-radius: 6px; background: var(--panel); color: var(--ink); cursor: pointer; font: inherit; }
+    .button:hover { border-color: var(--teal); color: var(--teal); text-decoration: none; }
+    .button.primary { border-color: var(--teal); background: var(--teal); color: #fff; }
+    .section { display: none; }
+    .section.active { display: block; }
+    .grid { display: grid; gap: 16px; }
+    .grid.kpis { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+    .grid.two { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .grid.three { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+    .card { background: var(--panel); border: 1px solid var(--line); border-radius: 8px; box-shadow: var(--shadow); padding: 18px; }
+    .card h3 { margin: 0 0 8px; font-size: 16px; }
+    .card p { margin: 0; color: var(--muted); }
+    .kpi strong { display: block; font-size: 28px; line-height: 1; color: var(--teal); }
+    .kpi span { display: block; margin-top: 8px; color: var(--muted); font-size: 13px; }
+    .section-title { display: flex; justify-content: space-between; align-items: end; gap: 12px; margin: 28px 0 12px; }
+    .section-title h3 { margin: 0; font-size: 19px; }
+    .section-title p { margin: 0; color: var(--muted); font-size: 13px; }
+    .progress { height: 9px; overflow: hidden; border-radius: 99px; background: #e8edef; }
+    .progress > span { display: block; width: 11%; height: 100%; background: var(--teal); border-radius: inherit; }
+    .phase { display: grid; grid-template-columns: 34px minmax(0, 1fr) auto; gap: 12px; align-items: center; padding: 13px 0; border-bottom: 1px solid var(--line); }
+    .phase:last-child { border-bottom: 0; }
+    .phase-number { display: grid; place-items: center; width: 28px; height: 28px; border-radius: 50%; background: #edf1f2; color: var(--muted); font-weight: 700; }
+    .phase.current .phase-number { background: var(--teal); color: #fff; }
+    .phase h4 { margin: 0; font-size: 15px; }
+    .phase p { margin: 2px 0 0; color: var(--muted); font-size: 13px; }
+    .badge { display: inline-flex; align-items: center; min-height: 24px; padding: 2px 8px; border-radius: 999px; background: #edf1f2; color: var(--muted); font-size: 12px; white-space: nowrap; }
+    .badge.current { background: var(--teal-soft); color: var(--teal); }
+    .badge.warn { background: var(--yellow-soft); color: var(--yellow); }
+    .role { border-left: 4px solid var(--teal); }
+    .role:nth-child(2n) { border-left-color: var(--orange); }
+    .role small { display: block; margin-top: 10px; color: var(--muted); }
+    ul { margin: 10px 0 0; padding-left: 20px; }
+    li + li { margin-top: 5px; }
+    table { width: 100%; border-collapse: collapse; font-size: 13px; }
+    th, td { padding: 11px 10px; border-bottom: 1px solid var(--line); text-align: left; vertical-align: top; }
+    th { color: var(--muted); font-weight: 600; background: #fafbfb; }
+    .table-wrap { overflow-x: auto; }
+    .link-list { display: grid; gap: 10px; }
+    .link-item { display: flex; justify-content: space-between; gap: 16px; align-items: center; padding: 12px 0; border-bottom: 1px solid var(--line); }
+    .link-item:last-child { border-bottom: 0; }
+    .link-item span { color: var(--muted); font-size: 13px; }
+    .callout { padding: 15px 16px; border-left: 4px solid var(--orange); background: var(--orange-soft); }
+    .callout p { color: #74401f; }
+    .checklist { display: grid; gap: 8px; }
+    .checklist label { display: flex; gap: 9px; align-items: flex-start; color: var(--muted); }
+    .checklist input { margin-top: 4px; accent-color: var(--teal); }
+    footer { margin-top: 36px; color: var(--muted); font-size: 12px; }
+    @media (max-width: 900px) {
+      .shell { grid-template-columns: 1fr; }
+      aside { position: static; height: auto; padding: 15px; }
+      .brand { padding-bottom: 14px; }
+      nav { display: flex; gap: 6px; overflow-x: auto; padding-top: 10px; }
+      nav button { min-width: max-content; width: auto; margin: 0; }
+      .side-note { display: none; }
+      .grid.kpis, .grid.three { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    }
+    @media (max-width: 620px) {
+      main { padding: 22px 16px 42px; }
+      .topbar { display: block; }
+      .actions { justify-content: flex-start; margin-top: 16px; }
+      .grid.kpis, .grid.two, .grid.three { grid-template-columns: 1fr; }
+      .phase { grid-template-columns: 34px minmax(0, 1fr); }
+      .phase .badge { grid-column: 2; justify-self: start; }
+    }
+  </style>
+</head>
+<body>
+  <div class="shell">
+    <aside>
+      <div class="brand">
+        <h1>家居摆件工作台</h1>
+        <p>产品开发与 TikTok 运营</p>
+      </div>
+      <nav aria-label="项目导航">
+        <button class="active" data-target="overview">项目总览</button>
+        <button data-target="workflow">产品流程</button>
+        <button data-target="roles">角色分工</button>
+        <button data-target="files">模板与文件</button>
+        <button data-target="quality">打样闸门</button>
+      </nav>
+      <div class="side-note">当前基础：TikTok · 欧美/日本/英国 · P1S + AMS · PLA · 两人团队</div>
+    </aside>
+
+    <main>
+      <section id="overview" class="section active">
+        <div class="topbar">
+          <div>
+            <p class="eyebrow">Home Decor Product Pipeline</p>
+            <h2>把一个想法推进到可销售产品</h2>
+            <p class="lede">从市场机会开始，经过产品定义、建模打样、TikTok内容和数据复盘。每个阶段都有输入、输出和通过条件。</p>
+          </div>
+          <div class="actions">
+            <a class="button primary" href="08_总控运行提示词.md">打开总控提示词</a>
+            <a class="button" href="00_项目简报.md">编辑项目简报</a>
+          </div>
+        </div>
+
+        <div class="grid kpis">
+          <div class="card kpi"><strong>7</strong><span>核心AI角色</span></div>
+          <div class="card kpi"><strong>9</strong><span>产品阶段</span></div>
+          <div class="card kpi"><strong>10元</strong><span>单套打印成本目标</span></div>
+          <div class="card kpi"><strong>2人</strong><span>当前团队规模</span></div>
+        </div>
+
+        <div class="section-title"><div><h3>当前项目状态</h3><p>第一轮从市场研究开始</p></div><span class="badge current">当前：市场研究</span></div>
+        <div class="card">
+          <div class="progress" aria-label="项目进度"><span></span></div>
+          <div class="phase current"><div class="phase-number">1</div><div><h4>市场机会确认</h4><p>录入至少5个候选产品，记录场景、功能和证据。</p></div><span class="badge current">进行中</span></div>
+          <div class="phase"><div class="phase-number">2</div><div><h4>产品定义</h4><p>确定用户、卖点、尺寸、成本和基础版。</p></div><span class="badge">未开始</span></div>
+          <div class="phase"><div class="phase-number">3</div><div><h4>建模与功能结构</h4><p>Blender负责造型，Fusion 360负责配合结构。</p></div><span class="badge">未开始</span></div>
+          <div class="phase"><div class="phase-number">4</div><div><h4>打印打样与审查</h4><p>在P1S上验证壁厚、颜色、装配和成本。</p></div><span class="badge">未开始</span></div>
+          <div class="phase"><div class="phase-number">5</div><div><h4>TikTok内容与上架</h4><p>实拍、Blender渲染和ChatCut剪辑分工执行。</p></div><span class="badge">未开始</span></div>
+          <div class="phase"><div class="phase-number">6</div><div><h4>数据复盘</h4><p>根据留存、点击、转化和反馈决定下一版。</p></div><span class="badge">未开始</span></div>
+        </div>
+
+        <div class="section-title"><div><h3>下一步</h3><p>先完成一个产品的完整闭环</p></div></div>
+        <div class="grid two">
+          <div class="card callout"><h3>现在录入候选</h3><p>打开选品数据库，先填写5个“有实用场景”的候选产品，再选择一个启动市场研究。</p><a href="data/选品数据库.csv">打开选品数据库 →</a></div>
+          <div class="card"><h3>团队分工</h3><p>你负责建模、切片和最终质量；你妻子负责素材、剪辑和发布；AI负责分析、规划、检查和复盘。</p></div>
+        </div>
+      </section>
+
+      <section id="workflow" class="section">
+        <div class="topbar"><div><p class="eyebrow">Workflow</p><h2>产品流程</h2><p class="lede">每一步只推进一个阶段，未通过就返回对应环节修改。</p></div><a class="button" href="templates/03_项目计划.md">打开项目计划模板</a></div>
+        <div class="card"><div class="table-wrap"><table><thead><tr><th>阶段</th><th>主要动作</th><th>负责人</th><th>交付物</th><th>通过条件</th></tr></thead><tbody>
+          <tr><td>1. 市场研究</td><td>趋势、竞品、场景、评论</td><td>AI + 妻子</td><td>市场研究</td><td>有明确购买理由和证据</td></tr>
+          <tr><td>2. 产品定义</td><td>定位、规格、版本、成本</td><td>AI + 你</td><td>产品定义</td><td>尺寸和卖点明确</td></tr>
+          <tr><td>3. 造型设计</td><td>Blender外观、分件和渲染</td><td>你</td><td>Blender文件</td><td>造型符合产品定位</td></tr>
+          <tr><td>4. 功能结构</td><td>Fusion底座、接口、间隙</td><td>你</td><td>Fusion文件</td><td>能装配且尺寸可验证</td></tr>
+          <tr><td>5. 打样审查</td><td>P1S切片、打印、实物测试</td><td>你 + AI</td><td>实物和审查表</td><td>成本与质量可接受</td></tr>
+          <tr><td>6. 内容上架</td><td>拍摄、渲染、ChatCut、发布</td><td>妻子 + AI</td><td>视频和商品页</td><td>卖点真实且可理解</td></tr>
+          <tr><td>7. 复盘</td><td>指标、评论、退货、下一版</td><td>两人 + AI</td><td>复盘报告</td><td>得出明确动作</td></tr>
+        </tbody></table></div></div>
+      </section>
+
+      <section id="roles" class="section">
+        <div class="topbar"><div><p class="eyebrow">Team</p><h2>角色分工</h2><p class="lede">这些角色负责思考和检查，不替代你在 Blender、Fusion 360 和 Bambu Studio 中的实际操作。</p></div><a class="button" href="02_角色与职责.md">打开职责说明</a></div>
+        <div class="grid three">
+          <div class="card role"><h3>Trend Researcher</h3><p>研究趋势、竞品和用户场景。</p><small>输出：带来源和日期的机会结论</small></div>
+          <div class="card role"><h3>Product Manager</h3><p>把机会转成产品定位、规格和版本。</p><small>输出：基础版、升级版、成功标准</small></div>
+          <div class="card role"><h3>Feedback Synthesizer</h3><p>分析评论、退货和用户痛点。</p><small>输出：证据、问题归因、改进项</small></div>
+          <div class="card role"><h3>Workflow Architect</h3><p>拆分阶段、责任人和返工路径。</p><small>输出：项目SOP和任务表</small></div>
+          <div class="card role"><h3>Reality Checker</h3><p>检查打印、装配、成本和宣传真实性。</p><small>输出：必须修改/建议修改/保留</small></div>
+          <div class="card role"><h3>TikTok Strategist</h3><p>规划前3秒钩子、镜头和测试。</p><small>输出：15秒镜头表和指标假设</small></div>
+          <div class="card role"><h3>Content Creator</h3><p>生成标题、卖点、字幕和商品页文案。</p><small>输出：可直接交给ChatCut的内容包</small></div>
+        </div>
+      </section>
+
+      <section id="files" class="section">
+        <div class="topbar"><div><p class="eyebrow">Project Files</p><h2>模板与文件</h2><p class="lede">Markdown适合记录判断，CSV适合持续积累和用Excel查看。</p></div><a class="button primary" href="09_首次运行说明.md">查看首次运行说明</a></div>
+        <div class="grid two">
+          <div class="card"><h3>项目核心文件</h3><div class="link-list">
+            <div class="link-item"><a href="00_项目简报.md">00_项目简报.md</a><span>业务约束与当前产品</span></div>
+            <div class="link-item"><a href="02_角色与职责.md">02_角色与职责.md</a><span>团队和AI分工</span></div>
+            <div class="link-item"><a href="08_总控运行提示词.md">08_总控运行提示词.md</a><span>启动与阶段切换</span></div>
+            <div class="link-item"><a href="09_首次运行说明.md">09_首次运行说明.md</a><span>第一次运行步骤</span></div>
+          </div></div>
+          <div class="card"><h3>阶段模板</h3><div class="link-list">
+            <div class="link-item"><a href="templates/01_市场研究.md">01_市场研究.md</a><span>证据和机会评分</span></div>
+            <div class="link-item"><a href="templates/02_产品定义.md">02_产品定义.md</a><span>规格和版本规划</span></div>
+            <div class="link-item"><a href="templates/03_项目计划.md">03_项目计划.md</a><span>任务与通过条件</span></div>
+            <div class="link-item"><a href="templates/04_打样审查.md">04_打样审查.md</a><span>打印质量闸门</span></div>
+            <div class="link-item"><a href="templates/05_TikTok内容方案.md">05_TikTok内容方案.md</a><span>镜头和ChatCut输入</span></div>
+            <div class="link-item"><a href="templates/06_数据复盘.md">06_数据复盘.md</a><span>上架后复盘</span></div>
+          </div></div>
+        </div>
+        <div class="section-title"><div><h3>数据表</h3><p>建议每次项目只新增行，不覆盖历史记录</p></div></div>
+        <div class="grid three">
+          <div class="card"><h3>选品数据库</h3><p>候选产品、成本、评分和证据。</p><p style="margin-top:12px"><a href="data/选品数据库.csv">打开 CSV →</a></p></div>
+          <div class="card"><h3>项目跟踪表</h3><p>阶段、负责人、阻塞问题和下一动作。</p><p style="margin-top:12px"><a href="data/项目跟踪表.csv">打开 CSV →</a></p></div>
+          <div class="card"><h3>上架复盘表</h3><p>曝光、留存、点击、转化和下一版。</p><p style="margin-top:12px"><a href="data/上架复盘表.csv">打开 CSV →</a></p></div>
+        </div>
+      </section>
+
+      <section id="quality" class="section">
+        <div class="topbar"><div><p class="eyebrow">Quality Gate</p><h2>打样闸门</h2><p class="lede">产品没有通过这里，就不进入正式视频和上架。</p></div><a class="button" href="templates/04_打样审查.md">打开完整审查表</a></div>
+        <div class="grid two">
+          <div class="card"><h3>打印与结构</h3><div class="checklist">
+            <label><input type="checkbox"> 所有零件为封闭实体，法线正确</label>
+            <label><input type="checkbox"> 壁厚、尖角和悬垂适合P1S打印</label>
+            <label><input type="checkbox"> AMS颜色分件没有缝隙或重叠</label>
+            <label><input type="checkbox"> 装配间隙已实际测试</label>
+            <label><input type="checkbox"> 打印方向和支撑方案已确认</label>
+          </div></div>
+          <div class="card"><h3>成本与销售</h3><div class="checklist">
+            <label><input type="checkbox"> 单套打印成本不超过10元，或有溢价理由</label>
+            <label><input type="checkbox"> 打印时间与售价和库存计划匹配</label>
+            <label><input type="checkbox"> 核心实用功能可以被真实演示</label>
+            <label><input type="checkbox"> 视频与商品页面没有夸大功能</label>
+            <label><input type="checkbox"> 至少有一个系列化或升级方向</label>
+          </div></div>
+        </div>
+        <div class="section-title"><div><h3>判定规则</h3></div></div>
+        <div class="card callout"><p><strong>通过：</strong>可以进入内容制作。<br><strong>修改后通过：</strong>完成指定修改并重新检查。<br><strong>暂停：</strong>成本、需求或打印风险无法合理解决，回到产品定义阶段。</p></div>
+      </section>
+
+      <footer>本仪表板为本地静态文件，不上传数据、不依赖网络。修改 Markdown 和 CSV 后，刷新此页面即可继续使用。</footer>
+    </main>
+  </div>
+  <script>
+    const buttons = document.querySelectorAll('nav button');
+    const sections = document.querySelectorAll('.section');
+    buttons.forEach(button => button.addEventListener('click', () => {
+      buttons.forEach(item => item.classList.remove('active'));
+      sections.forEach(section => section.classList.remove('active'));
+      button.classList.add('active');
+      document.getElementById(button.dataset.target).classList.add('active');
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }));
+  </script>
+</body>
+</html>

@@ -1,0 +1,8 @@
+node_modules/
+__pycache__/
+*.pyc
+data/*.xlsx
+data/~$*.xlsx
+data/selection_runs.json
+data/selection_results.json
+.DS_Store
